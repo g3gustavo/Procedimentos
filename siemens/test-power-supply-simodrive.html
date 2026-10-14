@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simodrive - Teste de Bancada e Disparo Fonte 611 UI</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="print-footer-all"><span><strong>Elaborado por:</strong> Gustavo Vieira Ermelino &bull; e-mail: g3gustavo@gmail.com</span></div>
+    
+    <div class="container">
+        <div class="doc-actions">
+            <a href="../index.html" class="nav-back">← Voltar aos procedimentos</a>
+            <button onclick="window.print()" class="btn-print">🖨️ Salvar em PDF / Imprimir</button>
+        </div>
+
+        <header class="doc-header">
+            <h1>Simodrive - Teste de Bancada e Disparo Fonte 611 UI</h1>
+            <p class="subtitle">Procedimento para intertravamento e habilitação da fonte não regulada 6SN1145-1AA00-0AA00 ou 6SN1145-1AA01-0AA0</p>
+        </header>
+
+        <main class="stepper">
+            <div class="step">
+                <h3>1. Avisos Críticos de Segurança</h3>
+                <p class="step-subtitle">Precauções antes de manusear a fonte</p>
+                <div class="alert-box danger">
+                    <strong>Alta Tensão DC:</strong> O barramento DC Link (<code>P600</code>/<code>M600</code>) gera uma tensão contínua perigosa de aproximadamente 540V a 600V DC.
+                </div>
+                <div class="callout warning">
+                    <strong>Tempo de Descarga:</strong> Após desligar a alimentação AC, aguarde no mínimo 5 minutos para a descarga total dos capacitores internos antes de tocar em qualquer barramento ou borne.<br><br>
+                    <strong>Medição do Barramento:</strong> Sempre confirme com um multímetro (escala 1000V DC) que a tensão no barramento <code>P600</code>/<code>M600</code> caiu para um nível seguro (<code>&lt; 50V DC</code>) antes de manusear as conexões.
+                </div>
+            </div>
+
+            <div class="step">
+                <h3>2. Equipamentos e Materiais Necessários</h3>
+                <p class="step-subtitle">Itens requeridos para a bancada de teste</p>
+                <ul>
+                    <li><strong>Alimentação Trifásica:</strong> 3AC 400V &plusmn; 10%, 50/60 Hz protegida por disjuntor/fusíveis adequados.</li>
+                    <li><strong>Multímetro Digital:</strong> Configurado para medição em alta tensão DC (mínimo 1000V DC) e tensão AC.</li>
+                    <li><strong>Jumpers / Cabos de Sinal:</strong> Condutores flexíveis de <code>1,5 mm&sup2;</code> para realizar as pontes nos bornes de controle.</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <h3>3. Configuração dos DIP Switches (Sinal S1)</h3>
+                <p class="step-subtitle">Ajuste de rede e sinais de controle</p>
+                <p class="info-note">Na parte superior/frontal da fonte, verifique a posição das chaves do comutador S1:</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chave S1</th>
+                                <th>Posição</th>
+                                <th>Função / Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>S1.1</code></td>
+                                <td>OFF</td>
+                                <td>Ajusta para rede nominal de 400VAC (VDC_link approx 540V - 600V).</td>
+                            </tr>
+                            <tr>
+                                <td><code>S1.2</code></td>
+                                <td>OFF</td>
+                                <td>Define o sinal do relé de pronto no padrão (Ready signal).</td>
+                            </tr>
+                            <tr>
+                                <td><code>S1.4</code></td>
+                                <td>OFF</td>
+                                <td>Mantenha em OFF. Posição ON é destinada a redes de 480V.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="callout warning">
+                    <strong>Atenção:</strong> Ajustar o <code>S1.4</code> para ON em uma rede de 400V pode danificar a fonte.
+                </div>
+            </div>
+
+            <div class="step">
+                <h3>4. Conexões de Potência e Aterramento</h3>
+                <p class="step-subtitle">Fechamento do circuito de força</p>
+                <ul>
+                    <li><strong>Linha AC de Entrada:</strong> Conecte as três fases da rede elétrica 3AC 400V nos bornes <code>U1</code>, <code>V1</code> e <code>W1</code>, e o aterramento no borne <code>PE</code>.</li>
+                    <li><strong>Grampo de Aterramento (Grounding Clip):</strong> Certifique-se de que a barra/grampo de aterramento de 100k&Omega; conectada entre o <code>M600</code> e o <code>PE</code> esteja devidamente fechada.</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <h3>5. Ponte de Sinal / Intertravamentos de Controle</h3>
+                <p class="step-subtitle">Fechamento de liberação manual sem PLC/NCU</p>
+                <p>Para permitir que o contator interno feche e a pré-carga ocorra em ambiente de laboratório:</p>
+                <ul>
+                    <li><strong>Jumper NS1 e NS2 (Borne X171):</strong> Faça um jumper entre os bornes <code>NS1</code> e <code>NS2</code> (Fecha o circuito interno da bobina do contator).</li>
+                    <li><strong>Jumper Terminal 112 (Borne X161 / X141):</strong> Jumpeie o <code>Terminal 112</code> com o <code>Terminal 9</code> (+24V) (Desativa a inibição de partida / modo de ajuste).</li>
+                    <li><strong>Referência de 0V (Terminal 19 / FR-):</strong> Serve como potencial de referência interno para os sinais digitais de +24V.</li>
+                </ul>
+                <p class="info-note"><strong>Conector Frontal/Superior X181:</strong> Esse conector já vem com os jumpers inseridos de fábrica unindo os pares (<code>1U1-2U1</code>, <code>1V1-2V1</code> e <code>1W1-2W1</code>). Esses jumpers alimentam a fonte interna responsável pela eletrônica de controle. <strong>Ação no teste:</strong> Basta garantir que o conector X181 esteja encaixado na fonte com seus jumpers padrão mantidos. Não é necessário alterar ou fazer jumpers adicionais nesses bornes.</p>
+            </div>
+
+            <div class="step">
+                <h3>6. Sequência de Disparo Passo a Passo</h3>
+                <p class="step-subtitle">Ordem correta de acionamento</p>
+                <ol>
+                    <li><strong>Energização Trifásica:</strong> Ligue a alimentação trifásica de 400V AC nos bornes <code>U1</code>, <code>V1</code>, <code>W1</code>. A fonte fornecerá internamente uma tensão auxiliar de +24V DC no <code>Terminal 9</code> (referenciada ao <code>Terminal 19</code>).</li>
+                    <li>
+                        <strong>Comando de Partida (Terminal 48):</strong> Conecte um jumper/chave entre o <code>Terminal 9</code> (+24V) e o <code>Terminal 48</code> (Start / Contactor Control).
+                        <p class="info-note"><strong>Comportamento esperado:</strong> A fonte inicia a pré-carga do barramento DC. Quando a tensão do barramento atinge o limiar necessário (&gt;300V), após cerca de 500 ms o contator de pré-carga abre e o contator principal interno fecha; cerca de 1 segundo depois, os sinais de liberação interna são emitidos.</p>
+                    </li>
+                    <li><strong>Habilitação de Pulsos e Drives (Terminais 63 e 64):</strong> Conecte o <code>Terminal 63</code> (Pulse Enable) e o <code>Terminal 64</code> (Drive Enable) ao <code>Terminal 9</code> (+24V).</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <h3>7. Verificação dos Resultados e Medições</h3>
+                <p class="step-subtitle">Validação das grandezas do sistema</p>
+                <ul>
+                    <li><strong>Indicador Visual (LEDs na fonte):</strong> O LED Amarelo ("DC link charged / Unit ready") no painel frontal deve acender fixo. Nenhum LED vermelho de falha deve estar aceso.</li>
+                    <li><strong>Sinal de Pronto (Relé Ready - Borne X111):</strong> Medindo com o multímetro na função de continuidade entre os bornes <code>72</code> e <code>73.1</code>, o contato deve estar FECHADO. Os bornes <code>73.2</code> e <code>74</code> ficam abertos.</li>
+                </ul>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ponto de Medição</th>
+                                <th>Valor Esperado (Rede 400V AC)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Barramento DC Link (<code>P600</code> [+] e <code>M600</code> [-])</td>
+                                <td>Aprox. 540V a 600V DC (V_DC = U_line &times; 1,35)</td>
+                            </tr>
+                            <tr>
+                                <td><code>P600</code> para <code>PE</code></td>
+                                <td>Aprox. +270V DC</td>
+                            </tr>
+                            <tr>
+                                <td><code>M600</code> para <code>PE</code></td>
+                                <td>Aprox. -270V DC</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="step step-last">
+                <h3>8. Procedimento de Desligamento Seguro</h3>
+                <p class="step-subtitle">Passos para encerramento do teste em segurança</p>
+                <ol>
+                    <li>Remova o sinal de +24V do <code>Terminal 48</code>.</li>
+                    <li>Desligue a alimentação trifásica 3AC 400V.</li>
+                    <li>Aguarde 5 minutos e verifique com o multímetro a tensão entre <code>P600</code> e <code>M600</code>.</li>
+                </ol>
+                <div class="alert-box danger">
+                    Certifique-se sempre de que o nível residual de tensão do barramento tenha atingido uma margem segura (<code>&lt; 50V DC</code>).
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
