@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinumerik - Configuração Motor 1PH8137-1CG02-0LA2-Z + Encoder Lenord+Bauer GEL 2444</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="print-footer-all"><span><strong>Elaborado por:</strong> Gustavo Vieira Ermelino &bull; e-mail: g3gustavo@gmail.com</span></div>
+
+    <div class="container">
+        <div class="doc-actions">
+            <a href="../index.html" class="nav-back">← Voltar aos procedimentos</a>
+            <button onclick="window.print()" class="btn-print">🖨️ Salvar em PDF / Imprimir</button>
+        </div>
+
+        <header class="doc-header">
+            <h1>Sinumerik - Configuração Motor 1PH8137-1CG02-0LA2-Z + Encoder Lenord+Bauer GEL 2444</h1>
+            <p class="subtitle">Comissionamento manual do spindle MA_C1, parametrização de encoder 256 dentes no SM_18, MotID estático e ajuste de orientação M19 no SINUMERIK 840D sl / SINAMICS S120.</p>
+        </header>
+
+        <main class="stepper">
+            <!-- Passo 0: Escopo e Pré-requisitos -->
+            <div class="step">
+                <h3>Escopo, Condição Operacional e Pré-requisitos</h3>
+                <p class="step-subtitle">Definição da arquitetura de hardware, decisão operacional térmica e verificações obrigatórias antes do comissionamento.</p>
+
+                <p>
+                    <strong>Escopo:</strong> Eixo <code>MA_C1</code> (<code>AX8</code> / <code>DOID=3</code>), <code>SINUMERIK 840D sl NCU720.2</code> (<code>Operate 04.04.02.02</code>), <code>SINAMICS S120 FW 02.60.53.00</code>, <code>Motor_Module_3</code> (<code>6SL3120-1TE26-0AA3</code>), <code>SM_18</code> (<code>6SL3055-0AA00-5BA3</code>, <code>p0141[0] = 18</code>) e telegrama PROFIdrive <code>p0922 = 116</code>.
+                </p>
+
+                <div class="callout warning">
+                    <strong>Condição Operacional (Proteção Térmica):</strong> Por decisão operacional, nesta configuração o sensor físico de temperatura do motor (<code>PT1000</code>) permanece desabilitado (<code>p0600[0] = 0</code>, <code>p0601[0] = 0</code>), mantendo-se ativo o <strong>Modelo Térmico 2</strong> do acionamento (<code>p0612[0] = 'H2'</code>).
+                </div>
+
+                <h4>Pré-requisitos antes de iniciar:</h4>
+                <ul>
+                    <li>Nível de acesso <strong>Fabricante</strong> ativo no <code>SINUMERIK Operate</code>.</li>
+                    <li>Backup <code>.ARC</code> atualizado da máquina devidamente salvo.</li>
+                    <li>Cone do spindle sem ferramenta, motor frio (<code>~20 °C</code>) e acionamento com pulsos bloqueados (<code>r0002 ≠ 0</code>).</li>
+                    <li>Encoder <code>GEL 2444</code> (roda de 256 dentes) conectado fisicamente ao <code>SM_18</code>.</li>
+                </ul>
+            </div>
+
+            <!-- Etapa 1 -->
+            <div class="step">
+                <h3>Etapa 1 — Parametrização Manual do Motor e Desabilitação do Sensor Térmico</h3>
+                <p class="step-subtitle">Inserção manual dos dados de plaqueta do motor 1PH8, cálculo automático e restauração de escala PROFIdrive, limites e ganhos.</p>
+
+                <p>Na lista <strong>MD de acionam. (Drive MD)</strong> do eixo <code>MA_C1</code>, execute em sequência:</p>
+
+                <ol>
+                    <li>Coloque <code>p0010 = 3</code> (comissionamento de motor — preserva <code>p0922 = 116</code> e BICOs).</li>
+                    <li>
+                        Configure os parâmetros da tabela abaixo:
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Parâmetro</th>
+                                        <th>Valor</th>
+                                        <th>Função</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>p0300[0]</code></td>
+                                        <td><code>1</code></td>
+                                        <td>Motor de indução rotativo (entrada manual)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0301[0]</code></td>
+                                        <td><code>0</code></td>
+                                        <td>Desvincula código de catálogo</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0304[0]</code></td>
+                                        <td><code>398</code></td>
+                                        <td>Tensão nominal S1 [V] (Estrela Y)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0305[0]</code></td>
+                                        <td><code>56.0</code></td>
+                                        <td>Corrente nominal S1 [A]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0306[0]</code></td>
+                                        <td><code>1</code></td>
+                                        <td>Quantidade de motores</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0307[0]</code></td>
+                                        <td><code>29.0</code></td>
+                                        <td>Potência nominal S1 [kW]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0308[0]</code></td>
+                                        <td><code>0.86</code></td>
+                                        <td>Fator de potência nominal (cos φ)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0310[0]</code></td>
+                                        <td><code>77.9</code></td>
+                                        <td>Frequência nominal [Hz]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0311[0]</code></td>
+                                        <td><code>2300</code></td>
+                                        <td>Rotação nominal [rpm]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0320[0]</code></td>
+                                        <td><code>0</code></td>
+                                        <td>Habilita cálculo automático da corrente de magnetização</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0322[0]</code></td>
+                                        <td><code>8000</code></td>
+                                        <td>Rotação máxima configurada [rpm]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0323[0]</code></td>
+                                        <td><code>152</code></td>
+                                        <td>Corrente máxima de plaqueta [A]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0335[0]</code></td>
+                                        <td><code>1</code></td>
+                                        <td>Ventilação forçada externa</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0341[0]</code></td>
+                                        <td><code>0.109</code></td>
+                                        <td>Momento de inércia do motor [kg·m²]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0344[0]</code></td>
+                                        <td><code>144</code></td>
+                                        <td>Massa do motor [kg]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0348[0]</code></td>
+                                        <td><code>0</code></td>
+                                        <td>Libera recálculo do início de enfraquecimento de campo</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0625[0]</code></td>
+                                        <td><code>20</code></td>
+                                        <td>Temperatura ambiente de referência [°C]</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0600[0]</code></td>
+                                        <td><code>0</code></td>
+                                        <td>Sensor físico de temperatura desabilitado</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0601[0]</code></td>
+                                        <td><code>0</code></td>
+                                        <td>Sem tipo de sensor térmico selecionado</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0612[0]</code></td>
+                                        <td><code>'H2'</code></td>
+                                        <td>Mantém Modelo Térmico 2 ativo</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </li>
+                    <li>Execute <code>p0340[0] = 1</code> e aguarde retornar automaticamente para <code>0</code>.</li>
+                    <li>Verifique <code>p0348[0]</code>: se ainda estiver em <code>0</code> (ou diferente de <code>~2311,6 rpm</code>), execute <code>p0340[0] = 3</code> e aguarde retornar para <code>0</code>.</li>
+                    <li>Retorne <code>p0010 = 0</code>.</li>
+                    <li>
+                        Restaure obrigatoriamente a escala PROFIdrive, limites e ganhos nos dois conjuntos de dados (índices <code>[0]</code> e <code>[1]</code>):
+                        <div class="alert-box danger">
+                            <strong>Atenção Crítica:</strong> O cálculo automático (<code>p0340</code>) sobrescreve a velocidade de referência <code>p2000</code>, limites e ganhos do controle. É obrigatório restaurar todos os valores da tabela abaixo antes de liberar o movimento do eixo.
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Parâmetro</th>
+                                        <th>Valor Restaurado</th>
+                                        <th>Índice</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>p2000</code></td>
+                                        <td><code>6800</code></td>
+                                        <td>Único (obrigatório para escala NC)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p1082</code></td>
+                                        <td><code>8000</code></td>
+                                        <td><code>[0]</code> e <code>[1]</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0640</code></td>
+                                        <td><code>84.0</code></td>
+                                        <td><code>[0]</code> e <code>[1]</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p1520</code> / <code>p1521</code></td>
+                                        <td><code>138.465</code> / <code>-138.465</code></td>
+                                        <td><code>[0]</code> e <code>[1]</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p1530</code> / <code>p1531</code></td>
+                                        <td><code>29</code> / <code>-29</code></td>
+                                        <td><code>[0]</code> e <code>[1]</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p1460</code> / <code>p1462</code></td>
+                                        <td><code>26.0748</code> / <code>10</code></td>
+                                        <td><code>[0]</code> e <code>[1]</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p1464</code> / <code>p1465</code></td>
+                                        <td><code>1021</code> / <code>4084</code></td>
+                                        <td><code>[0]</code> e <code>[1]</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </li>
+                    <li>Salve em ROM com <code>p0971 = 1</code>.</li>
+                </ol>
+
+                <p class="info-note">
+                    <strong>Verificação:</strong> <code>p0971</code> volta para <code>0</code>, <code>p0348[0] ≈ 2311,6 rpm</code>, <code>p2000 = 6800</code>, <code>p0922 = 116</code>, <code>r0331[0] ≈ 22,6–23,7 A</code> e tela limpa sem alarme <code>207016</code>.
+                </p>
+            </div>
+
+            <!-- Etapa 2 -->
+            <div class="step">
+                <h3>Etapa 2 — Parametrização do Encoder GEL 2444 (256 Dentes) no SM_18</h3>
+                <p class="step-subtitle">Configuração do encoder de usuário com marca zero irregular (bit 13) e validação dos checksums de Safety.</p>
+
+                <p>Na <strong>MD de acionam.</strong> de <code>MA_C1</code> (pulsos bloqueados):</p>
+
+                <ol>
+                    <li>Confirme suporte ao bit 13 em <code>r0456[0]</code> (<code>bit 13 = 1</code>).</li>
+                    <li>Coloque <code>p0010 = 4</code> (comissionamento de encoder).</li>
+                    <li>Altere <code>p0400[0] = 9999</code> (encoder definido pelo usuário).</li>
+                    <li>
+                        Configure e confirme os parâmetros abaixo:
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Parâmetro</th>
+                                        <th>Valor</th>
+                                        <th>Função</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>p0400[0]</code></td>
+                                        <td><code>9999</code></td>
+                                        <td>Encoder de usuário</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0402[0]</code></td>
+                                        <td><code>9999</code></td>
+                                        <td>Gearbox de usuário (<code>p0432[0] = 1</code>, <code>p0433[0] = 1</code>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0404[0]</code></td>
+                                        <td><code>'H102010'</code></td>
+                                        <td>Bit 4 (Sin/Cos 1 Vpp), Bit 13 (marca zero irregular), Bit 20 (5 V); Bit 12 = 0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0405[0]</code></td>
+                                        <td><code>'H0'</code></td>
+                                        <td>Sem uso (exclusivo de onda quadrada)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0408[0]</code></td>
+                                        <td><code>256</code></td>
+                                        <td>256 pulsos/volta</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0410[0]</code></td>
+                                        <td><code>'H0'</code></td>
+                                        <td>Sem inversão no drive</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0418[0]</code> / <code>p0419[0]</code></td>
+                                        <td><code>11</code> / <code>9</code></td>
+                                        <td>Resolução fina <code>G1_XIST1</code> / <code>G1_XIST2</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0425[0]</code></td>
+                                        <td><code>256</code></td>
+                                        <td>Distância nominal de marca zero</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0430[0]</code></td>
+                                        <td><code>'HE0080000'</code></td>
+                                        <td>Configuração padrão SMC20 (bits 30 e 31 ativos)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0437[0]</code></td>
+                                        <td><code>'H30000000'</code></td>
+                                        <td>Configuração estendida padrão</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0438[0]</code></td>
+                                        <td><code>0.64</code></td>
+                                        <td>Valor padrão</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>p0491</code></td>
+                                        <td><code>0</code></td>
+                                        <td>Reação padrão de falha de encoder</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </li>
+                    <li>Retorne <code>p0010 = 0</code>, confirme <code>p0922 = 116</code> e salve em ROM com <code>p0971 = 1</code>.</li>
+                    <li>Execute <strong>Power ON / Reset PO</strong> completo.</li>
+                </ol>
+
+                <p class="info-note">
+                    <strong>Verificação:</strong> Máquina reinicia sem alarmes (<code>207553</code>, <code>231100</code>, <code>231101</code> ou Safety), com <code>p0400[0] = 9999</code>, <code>p0404[0] = 'H102010'</code>, <code>MD36998[0..2] = MD36999[0..2]</code> e <code>r9728[0..1] = p9729[0..1]</code>.
+                </p>
+            </div>
+
+            <!-- Etapa 3 -->
+            <div class="step">
+                <h3>Etapa 3 — Identificação Estática do Motor (MotID Parado)</h3>
+                <p class="step-subtitle">Medição elétrica estática dos parâmetros equivalentes do motor e reaplicação obrigatória de escala, limites e ganhos.</p>
+
+                <p>Com cone vazio, motor frio (<code>~20 °C</code>) e pulsos bloqueados (<code>r0002 ≠ 0</code>):</p>
+
+                <ol>
+                    <li>Na <strong>MD de acionam.</strong> de <code>MA_C1</code>, pressione <strong>Procurar (Search)</strong>, digite <code>1910</code> e altere <code>p1910 = 1</code>.</li>
+                    <li>Feche a porta e habilite os acionamentos (<code>r0002</code> muda para <code>0</code> / pronto para ligar).</li>
+                    <li>
+                        Em modo <strong>MDA</strong>, comande com override baixo e pressione <strong>Cycle Start</strong>:
+                        <pre><code>M3 S10</code></pre>
+                        Aguarde os pulsos audíveis da medição estática (<code>~15–30 s</code>); assim que o spindle iniciar o giro ao fim do MotID, pressione <strong>Reset</strong>.
+                    </li>
+                    <li>Confirme que <code>p1910</code> retornou para <code>0</code> e verifique os valores medidos (referência do motor atual: <code>p0348[0] ≈ 2311,6</code>, <code>p0350[0] ≈ 0,09255 Ω</code>, <code>p0354[0] ≈ 0,04497 Ω</code>, <code>p0360[0] ≈ 18,94 mH</code>, <code>r0331[0] ≈ 23,6 A</code>).</li>
+                    <li>Reaplique a tabela de restauração da <strong>Etapa 1 — Passo 6</strong> (<code>p2000 = 6800</code>, <code>p1082</code>, <code>p0640</code>, <code>p1520</code>/<code>p1521</code>, <code>p1530</code>/<code>p1531</code>, <code>p1460</code>/<code>p1462</code>/<code>p1464</code>/<code>p1465</code> em <code>[0]</code> e <code>[1]</code>) e salve em ROM com <code>p0971 = 1</code>.</li>
+                </ol>
+
+                <div class="callout warning">
+                    <strong>Importante:</strong> Não omita o Passo 5 após o MotID. A identificação altera parâmetros internos do controle e exige a confirmação final de <code>p2000 = 6800</code>, limites e ganhos antes do teste dinâmico.
+                </div>
+
+                <p class="info-note">
+                    <strong>Verificação:</strong> <code>p0971 = 0</code>, <code>p2000 = 6800</code> e giro de teste <code>M3 S100</code> em MDA suave, com <code>r0061</code> e <code>r0063</code> coerentes (<code>-400 rpm</code> em G1) e corrente <code>r0027 ≈ 23,7 A</code>.
+                </p>
+            </div>
+
+            <!-- Etapa 4 (Último passo) -->
+            <div class="step step-last">
+                <h3>Etapa 4 — Ajuste de Orientação (M19) e Validação Dinâmica</h3>
+                <p class="step-subtitle">Alinhamento mecânico das chavetas do spindle nas duas gamas e teste progressivo de rotação em ambos os sentidos.</p>
+
+                <ol>
+                    <li>
+                        Sem ferramenta no cone, execute <code>M19</code> na <strong>Gama 1</strong> e ajuste <code>MD34100[0]</code> (<code>$MA_REFP_SET_POS[0,AX8]</code>) até alinhar mecanicamente as chavetas do spindle na posição de troca.
+                        <pre><code>M19</code></pre>
+                    </li>
+                    <li>Troque para a <strong>Gama 2</strong>, execute <code>M19</code> e ajuste <code>MD34100[1]</code> (<code>$MA_REFP_SET_POS[1,AX8]</code>). Confirme o alinhamento nas duas gamas após <strong>Reset / NCK Reset</strong>.</li>
+                    <li>Valide o giro progressivo de <code>100</code> em <code>100 rpm</code> até <code>6000 rpm</code> em <code>M3</code> e <code>M4</code>, além de ciclos repetidos de troca de gama e <code>M19</code>.</li>
+                </ol>
+
+                <p class="info-note">
+                    <strong>Verificação:</strong> Posicionamento <code>M19</code> exato nas duas gamas e operação estável até <code>6000 rpm</code> nos dois sentidos sem alarmes.
+                </p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
